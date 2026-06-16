@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProCalc - Mobile Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --bg: #0f172a;
+            --calc-bg: #1e293b;
+            --display-bg: #0f172a;
+            --text: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --btn-bg: #334155;
+            --btn-hover: #475569;
+            --btn-operator: #f59e0b;
+            --btn-operator-hover: #d97706;
+            --btn-action: #6366f1;
+            --btn-action-hover: #4f46e5;
+            --border: #334155;
+        }
+
+        body.light {
+            --bg: #f8fafc;
+            --calc-bg: #ffffff;
+            --display-bg: #f1f5f9;
+            --text: #0f172a;
+            --text-secondary: #64748b;
+            --btn-bg: #e2e8f0;
+            --btn-hover: #cbd5e1;
+            --btn-operator: #f59e0b;
+            --btn-operator-hover: #d97706;
+            --btn-action: #6366f1;
+            --btn-action-hover: #4f46e5;
+            --border: #e2e8f0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            transition: background 0.3s;
+        }
+
+      .calculator {
+            background: var(--calc-bg);
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 400px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+      .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+      .header h1 {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+      .theme-toggle {
+            background: var(--btn-bg);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.2s;
+        }
+
+      .theme-toggle:active {
+            transform: scale(0.95);
+        }
+
+      .display {
+            background: var(--display-bg);
+            padding: 2rem 1.5rem 1.5rem;
+            text-align: right;
+            min-height: 140px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+        }
+
+      .history {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            min-height: 24px;
+            margin-bottom: 0.5rem;
+            word-wrap: break-word;
+        }
+
+      .result {
+            font-size: 3rem;
+            font-weight: 300;
+            line-height: 1.2;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+
+      .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.75rem;
+            padding: 1.25rem;
+        }
+
+        button {
+            border: none;
+            border-radius: 16px;
+            font-size: 1.5rem;
+            font-weight: 500;
+            padding: 1.25rem 0;
+            cursor: pointer;
+            transition: all 0.1s;
+            background: var(--btn-bg);
+            color: var(--text);
+            user-select: none;
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+      .btn-operator {
+            background: var(--btn-operator);
+            color: white;
+            font-size: 1.75rem;
+        }
+
+      .btn-operator:active {
+            background: var(--btn-operator-hover);
+        }
+
+      .btn-action {
+            background: var(--btn-action);
+            color: white;
+        }
+
+      .btn-action:active {
+            background: var(--btn-action-hover);
+        }
+
+      .btn-zero {
+            grid-column: span 2;
+        }
+
+        /* Mobile optimizations */
+        @media (max-width: 400px) {
+          .result {
+                font-size: 2.5rem;
+            }
+            button {
+                padding: 1.1rem 0;
+                font-size: 1.4rem;
+            }
+          .buttons {
+                gap: 0.6rem;
+                padding: 1rem;
+            }
+        }
+
+        @media (max-height: 700px) {
+          .display {
+                min-height: 110px;
+                padding: 1.5rem 1.5rem 1rem;
+            }
+          .result {
+                font-size: 2.25rem;
+            }
+            button {
+                padding: 1rem 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator">
+        <div class="header">
+            <h1>ProCalc</h1>
+            <button class="theme-toggle" id="themeToggle">🌙</button>
+        </div>
+
+        <div class="display">
+            <div class="history" id="history"></div>
+            <div class="result" id="result">0</div>
+        </div>
+
+        <div class="buttons">
+            <button class="btn-action" data-action="clear">AC</button>
+            <button class="btn-action" data-action="backspace">⌫</button>
+            <button class="btn-action" data-action="percent">%</button>
+            <button class="btn-operator" data-value="/">÷</button>
+
+            <button data-value="7">7</button>
+            <button data-value="8">8</button>
+            <button data-value="9">9</button>
+            <button class="btn-operator" data-value="*">×</button>
+
+            <button data-value="4">4</button>
+            <button data-value="5">5</button>
+            <button data-value="6">6</button>
+            <button class="btn-operator" data-value="-">−</button>
+
+            <button data-value="1">1</button>
+            <button data-value="2">2</button>
+            <button data-value="3">3</button>
+            <button class="btn-operator" data-value="+">+</button>
+
+            <button data-value="0" class="btn-zero">0</button>
+            <button data-value=".">.</button>
+            <button class="btn-operator" data-action="equals">=</button>
+        </div>
+    </div>
+
+    <script>
+        const result = document.getElementById('result');
+        const history = document.getElementById('history');
+        const themeToggle = document.getElementById('themeToggle');
+
+        let currentInput = '0';
+        let previousInput = '';
+        let operation = null;
+        let resetNext = false;
+
+        // Theme
+        let isDark = localStorage.getItem('calcTheme')!== 'light';
+        updateTheme();
+
+        themeToggle.addEventListener('click', () => {
+            isDark =!isDark;
+            localStorage.setItem('calcTheme', isDark? 'dark' : 'light');
+            updateTheme();
+        });
+
+        function updateTheme() {
+            document.body.classList.toggle('light',!isDark);
+            themeToggle.textContent = isDark? '☀️' : '🌙';
+        }
+
+        // Button handling
+        document.querySelectorAll('button[data-value]').forEach(btn => {
+            btn.addEventListener('click', () => inputValue(btn.dataset.value));
+        });
+
+        document.querySelectorAll('button[data-action]').forEach(btn => {
+            btn.addEventListener('click', () => handleAction(btn.dataset.action));
+        });
+
+        function inputValue(val) {
+            if (resetNext) {
+                currentInput = '0';
+                resetNext = false;
+            }
+
+            if (val === '.' && currentInput.includes('.')) return;
+            if (currentInput === '0' && val!== '.') {
+                currentInput = val;
+            } else {
+                currentInput += val;
+            }
+            updateDisplay();
+        }
+
+        function handleAction(action) {
+            switch(action) {
+                case 'clear':
+                    currentInput = '0';
+                    previousInput = '';
+                    operation = null;
+                    history.textContent = '';
+                    break;
+                case 'backspace':
+                    currentInput = currentInput.slice(0, -1) || '0';
+                    break;
+                case 'percent':
+                    currentInput = (parseFloat(currentInput) / 100).toString();
+                    break;
+                case 'equals':
+                    calculate();
+                    break;
+            }
+            updateDisplay();
+        }
+
+        document.querySelectorAll('.btn-operator').forEach(btn => {
+            if (btn.dataset.value) {
+                btn.addEventListener('click', () => setOperation(btn.dataset.value));
+            }
+        });
+
+        function setOperation(op) {
+            if (operation &&!resetNext) {
+                calculate();
+            }
+            previousInput = currentInput;
+            operation = op;
+            history.textContent = `${previousInput} ${getOpSymbol(op)}`;
+            resetNext = true;
+        }
+
+        function calculate() {
+            if (!operation ||!previousInput) return;
+
+            const prev = parseFloat(previousInput);
+            const current = parseFloat(currentInput);
+            let computed;
+
+            switch(operation) {
+                case '+': computed = prev + current; break;
+                case '-': computed = prev - current; break;
+                case '*': computed = prev * current; break;
+                case '/': computed = current!== 0? prev / current : 'Error'; break;
+            }
+
+            history.textContent = `${previousInput} ${getOpSymbol(operation)} ${currentInput} =`;
+            currentInput = computed.toString();
+            operation = null;
+            previousInput = '';
+            resetNext = true;
+            updateDisplay();
+        }
+
+        function getOpSymbol(op) {
+            return { '+': '+', '-': '−', '*': '×', '/': '÷' }[op] || op;
+        }
+
+        function updateDisplay() {
+            result.textContent = formatNumber(currentInput);
+        }
+
+        function formatNumber(num) {
+            if (num === 'Error') return num;
+            const n = parseFloat(num);
+            if (n.toString().length > 10) {
+                return n.toExponential(4);
+            }
+            return num;
+        }
+
+        // Keyboard support
+        document.addEventListener('keydown', (e) => {
+            if (e.key >= '0' && e.key <= '9' || e.key === '.') inputValue(e.key);
+            if (e.key === '+' || e.key === '-' || e.key === '*' || e.key === '/') setOperation(e.key);
+            if (e.key === 'Enter' || e.key === '=') handleAction('equals');
+            if (e.key === 'Backspace') handleAction('backspace');
+            if (e.key === 'Escape') handleAction('clear');
+            if (e.key === '%') handleAction('percent');
+        });
+    </script>
+</body>
+</html>
